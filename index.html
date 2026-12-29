@@ -101,7 +101,7 @@ function openPlayer(){if(!auth())return;ep=-1;pname.value='';checks([]);ppanel.c
 function editPlayer(i){if(!auth())return;ep=i;pname.value=players[i].name;checks(players[i].completions||[]);ppanel.classList.add('show')}
 function delPlayer(i){if(auth()&&confirm('¿Borrar?')){players.splice(i,1);localStorage.gaga_players=JSON.stringify(players);render()}}
 function savePlayer(){let o={name:pname.value,completions:[...pchecks.querySelectorAll(':checked')].map(x=>x.value)};ep>=0?players[ep]=o:players.push(o);localStorage.gaga_players=JSON.stringify(players);ppanel.classList.remove('show');render()}
-function load(f,fn){fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(Array.isArray(d)){fn(d);render()}}).catch(()=>{})}
+function load(f,fn){fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(Array.isArray(d)&&d.length){fn(d);render()}}).catch(()=>{})}
 try{levels=JSON.parse(localStorage.gaga_levels)||levels}catch(e){}
 try{upcoming=JSON.parse(localStorage.gaga_upcoming)||upcoming}catch(e){}
 try{players=JSON.parse(localStorage.gaga_players)||[]}catch(e){}
