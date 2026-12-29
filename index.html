@@ -138,21 +138,4 @@ function editLevel(i){if(!auth())return;ei=i;let l=cur()[i];fname.value=l.name;f
 function delLevel(i){if(auth()&&confirm('¿Borrar?')){cur().splice(i,1);persist();render()}}
 function move(i,d){let j=i+d;if(j<0||j>=cur().length)return;[cur()[i],cur()[j]]=[cur()[j],cur()[i]];persist();render()}
 function saveLevel(){let done=img=>{let o={name:fname.value,author:fauthor.value,img:img||'',diff:fdiff.value};ei>=0?cur()[ei]=o:cur().push(o);persist();panel.classList.remove('show');render()};
- let f=ffile.files[0];if(f){let r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f)}else done(fimg.value)}
-function dl(n,d){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)]));a.download=n;a.click()}
-function saveCopy(){dl(page==='main'?'levels.json':'upcoming.json',cur())}
-function sync(){if(confirm('Esto borra tus cambios guardados en este navegador y carga lo que está en GitHub. ¿Seguro?')){localStorage.removeItem('gaga_levels');localStorage.removeItem('gaga_upcoming');localStorage.removeItem('gaga_players');location.reload()}}
-function checks(sel){pchecks.innerHTML=levels.map((l,i)=>`<label><input type="checkbox" value="${esc(l.name)}" ${sel.includes(l.name)?'checked':''}> #${i+1} ${esc(l.name)} ${pts(i)} pts</label>`).join('')}
-function openPlayer(){if(!auth())return;ep=-1;pname.value='';checks([]);ppanel.classList.add('show')}
-function editPlayer(i){if(!auth())return;ep=i;pname.value=players[i].name;checks(players[i].completions||[]);ppanel.classList.add('show')}
-function delPlayer(i){if(auth()&&confirm('¿Borrar?')){players.splice(i,1);savePlayers();render()}}
-function savePlayer(){let o={name:pname.value,completions:[...pchecks.querySelectorAll(':checked')].map(x=>x.value)};ep>=0?players[ep]=o:players.push(o);savePlayers();ppanel.classList.remove('show');render()}
-function load(f,key,fn){if(localStorage[key])return;fetch(f+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{let c=clean(d);if(c.length){fn(c);render()}}).catch(()=>{})}
-try{let a=clean(JSON.parse(localStorage.gaga_levels));if(a.length)levels=a}catch(e){}
-try{let a=clean(JSON.parse(localStorage.gaga_upcoming));if(a.length)upcoming=a}catch(e){}
-try{let a=JSON.parse(localStorage.gaga_players);if(Array.isArray(a)&&a.length)players=a}catch(e){}
-render();
-load('./levels.json','gaga_levels',d=>levels=d);
-load('./upcoming.json','gaga_upcoming',d=>upcoming=d);
-if(!localStorage.gaga_players)fetch('./players.json?v='+Date.now()).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){players=d;render()}}).catch(()=>{});
-</script></body></html>
+ let f=ffile.files[0];if(f){let r=new FileReader
