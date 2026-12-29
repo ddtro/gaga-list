@@ -30,6 +30,13 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:poi
 .checks label{display:flex;gap:8px;color:#fff}.checks input{width:auto}
 .eye{text-align:center;margin:22px 0}.eye button{background:#2e1a4a;border:2px solid #a259ff;font-size:34px;padding:12px 28px;border-radius:50px}
 .eye small{display:block;font-size:13px;color:#d9b3ff}
+ .player{cursor:pointer}.player:hover{border-color:#a259ff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex}
+.mbox{background:#171724;border:2px solid #a259ff;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.mbox h2{margin:0 0 4px;color:#d9b3ff}
+.comp{display:flex;gap:10px;align-items:center;background:#10101a;border:1px solid #2c2c3d;border-radius:10px;padding:9px 12px;margin:7px 0}
+.comp b{margin-left:auto;color:#ffd60a;white-space:nowrap}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;order:2}.card{flex-direction:column}.thumb{width:100%}}
 </style></head><body>
 <h1 id="title">GAGA LIST</h1>
@@ -58,6 +65,11 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:poi
 <div id="list"></div>
 <div class="eye"><button onclick="togglePage()">👁️<small id="eyelabel">Ver Upcoming Top 1s</small></button></div>
 </main></div>
+ <div id="pmodal" class="modal" onclick="if(event.target===this)this.classList.remove('show')">
+<div class="mbox"><h2 id="mtitle"></h2><p id="mtotal" style="color:#ffd60a;font-weight:bold"></p>
+<div id="mcomps"></div>
+<button class="be" style="width:100%;margin-top:14px" onclick="pmodal.classList.remove('show')">Cerrar</button>
+</div></div>
 <script>
 const PASS='karlagaga67';
 let levels=[
@@ -88,8 +100,19 @@ function render(){
  <p class="author">por ${esc(l.author)}</p><span class="diff" style="background:${l.diff.includes('Extreme')?'#f00':l.diff.includes('Insane')?'#a259ff':l.diff==='Harder'?'#b7950b':'#ff2d55'}">${esc(l.diff)}</span></div>
  <div class="acts"><button onclick="move(${i},-1)">↑</button><button onclick="move(${i},1)">↓</button><button onclick="editLevel(${i})">Editar</button><button class="bd" onclick="delLevel(${i})">Borrar</button></div></div>`).join('');
  let s=players.map((p,i)=>({...p,i,t:pp(p)})).sort((a,b)=>b.t-a.t);
+ document.getElementById('players').innerHTML=s.map((p,i)=>`<div class="player" onclick="showPlayer(${p.i})"><div class="pr">${i+1}</div><b>${esc(p.name)}</b><div class="pp">${p.t}<br><small>puntos</small></div>
+ ${editing?`<button onclick="event.stopPropagation();editPlayer(${p.i})">✏️</button><button class="bd" onclick="event.stopPropagation();delPlayer(${p.i})">🗑️</button>`:''}</div>`).join('');
  document.getElementById('players').innerHTML=s.map((p,i)=>`<div class="player"><div class="pr">${i+1}</div><b>${esc(p.name)}</b><div class="pp">${p.t}<br><small>puntos</small></div>
  ${editing?`<button onclick="editPlayer(${p.i})">✏️</button><button class="bd" onclick="delPlayer(${p.i})">🗑️</button>`:''}</div>`).join('');
+}
+ function showPlayer(i){
+ let p=players[i];
+ let comps=(p.completions||[]).map(n=>({n,i:levels.findIndex(l=>l.name===n)}))
+ .sort((a,b)=>(a.i<0?999:a.i)-(b.i<0?999:b.i));
+ mtitle.textContent='🏆 '+p.name;
+ mtotal.textContent=pp(p)+' puntos · '+comps.length+' completions';
+ mcomps.innerHTML=comps.length?comps.map(c=>`<div class="comp"><span class="rank">${c.i>=0?'#'+(c.i+1):'—'}</span> ${esc(c.n)}<b>${c.i>=0?pts(c.i)+' pts':''}</b></div>`).join(''):'<p style="color:#aaa">Sin completions todavía.</p>';
+ pmodal.classList.add('show');
 }
 function togglePage(){page=page==='main'?'upcoming':'main';editing=false;panel.classList.remove('show');render();window.scrollTo(0,0)}
 function toggleEdit(){if(!editing&&!auth())return;editing=!editing;render()}
