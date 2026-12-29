@@ -54,4 +54,54 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:poi
 <div class="topbar">
 <button class="be" onclick="toggleEdit()">✏️ Editar lista</button>
 <button class="ba" onclick="openForm()">＋ Agregar nivel</button>
-<button class="bs" onclick="saveCopy
+<button class="bs" onclick="saveCopy()">⬇️ Guardar copia</button>
+<button class="by" onclick="sync()">🔄 Sincronizar</button></div>
+<div id="panel" class="panel"><label>Nombre</label><input id="fname">
+<label>Autor</label><input id="fauthor"><label>Dificultad</label>
+<select id="fdiff"><option>Easy Demon</option><option>Medium Demon</option><option>Hard Demon</option><option>Insane Demon</option><option>Extreme Demon</option><option>Insane</option><option>Harder</option><option>Hard</option></select>
+<label>Imagen</label><input type="file" id="ffile" accept="image/*">
+<label>Archivo o link</label><input id="fimg">
+<div style="display:flex;gap:10px;margin-top:16px"><button class="bs" onclick="saveLevel()">Guardar</button>
+<button onclick="panel.classList.remove('show')">Cancelar</button></div></div>
+<div id="list"></div>
+<div class="eye"><button onclick="togglePage()">👁️<small id="eyelabel">Ver Upcoming Top 1s</small></button></div>
+</main></div>
+<div id="pmodal" class="modal" onclick="if(event.target===this)this.classList.remove('show')">
+<div class="mbox"><h2 id="mtitle"></h2><p id="mtotal" style="color:#ffd60a;font-weight:bold"></p>
+<div id="mcomps"></div>
+<div id="maddbox" style="margin-top:16px;border-top:1px solid #333;padding-top:12px">
+<label style="color:#aaa;font-size:13px">Agregar completion</label>
+<select id="madd"></select>
+<button class="ba" style="width:100%;margin-top:10px" onclick="addCompletion()">＋ Agregar completion</button>
+</div>
+<button class="be" style="width:100%;margin-top:14px" onclick="pmodal.classList.remove('show')">Cerrar</button>
+</div></div>
+<script>
+const PASS='karlagaga67';
+let levels=[
+["Problematic","DhaFin","problematic.png","Easy Demon"],["Infinite Circles","Startor","infinite.png","Easy Demon"],["Theory of Everything 2","RobTop","toe2.png","Easy Demon"],["Deadlocked","RobTop","deadlocked.png","Easy Demon"],["The Lightning Road","timeless real","lightning.png","Easy Demon"],["Clubstep","RobTop","clubstep.png","Easy Demon"],["Speed Racer","ZenticAlpha","speedracer.png","Easy Demon"],["Shiver","SpKale","shiver.png","Easy Demon"],["Platinum Adventure","Jerry4","platinum.png","Easy Demon"],["The Nightmare","Jax","nightmare.png","Easy Demon"],["Electrodynamix","RobTop","electrodynamix.png","Insane"],["Hexagon Force","RobTop","hexagon.png","Insane"],["Electroman Adventures","RobTop","electroman.png","Insane"],["Theory of Everything","RobTop","toe.png","Insane"],["xStep","RobTop","xstep.png","Insane"],["Clutterfunk","RobTop","clutterfunk.png","Insane"],["Jumper","RobTop","jumper.png","Harder"]
+].map(x=>({name:x[0],author:x[1],img:x[2],diff:x[3]}));
+let upcoming=[
+["Shitty Thinking Space II","Machu0624","thinkingspace2.png","Extreme Demon"],["Acropolis","Zobros","acropolis.png","Insane Demon"],["Shitty Ts","AcropolisBoy","shittyts.png","Insane Demon"],["Nine Circles","Zobros","ninecircles.png","Hard Demon"],["One Space","Zoroa","onespace.png","Medium Demon"],["Red Dart","4chairs","reddart.png","Medium Demon"]
+].map(x=>({name:x[0],author:x[1],img:x[2],diff:x[3]}));
+let players=[
+{name:"Tallladega",completions:levels.map(l=>l.name)},
+{name:"dikny/kaliutis",completions:["xStep","Clutterfunk","Jumper"]}
+];
+let page='main',editing=false,ei=-1,ep=-1,cp=-1;
+const pts=i=>Math.round(500*Math.exp(-0.18*i));
+const cur=()=>page==='main'?levels:upcoming;
+const esc=s=>String(s||'').replace(/</g,'&lt;');
+const clean=a=>Array.isArray(a)?a.filter(x=>x&&x.name).map(x=>({name:String(x.name),author:String(x.author||''),img:String(x.img||''),diff:String(x.diff||'Easy Demon')})):[];
+function auth(){if(sessionStorage.a==='ok')return 1;if(prompt('Contraseña:')!==PASS){alert('Contraseña incorrecta');return 0}sessionStorage.a='ok';return 1}
+function persist(){try{localStorage[page==='main'?'gaga_levels':'gaga_upcoming']=JSON.stringify(cur())}catch(e){alert('La foto es muy grande. Sube la foto a GitHub y pon solo el nombre del archivo.')}}
+function savePlayers(){localStorage.gaga_players=JSON.stringify(players)}
+function pp(p){let t=0;(p.completions||[]).forEach(n=>{let i=levels.findIndex(l=>l.name===n);if(i>=0)t+=pts(i)});return t}
+function render(){
+ document.body.classList.toggle('editing',editing);
+ title.textContent=page==='main'?'GAGA LIST':'UPCOMING TOP 1s';
+ eyelabel.textContent=page==='main'?'Ver Upcoming Top 1s':'Volver a GAGA LIST';
+ list.innerHTML=cur().map((l,i)=>((page==='main'&&i===10)?'<div class="ext">— EXTENDED LIST —</div>':'')+
+ `<div class="card"><div class="thumb">${l.img?`<img src="${esc(l.img)}" onerror="this.remove()">`:''}</div>
+ <div><div class="row"><span class="rank ${page==='upcoming'?'up':''}">#${i+1}</span><h2>${esc(l.name)}</h2><span class="pts">⭐ ${pts(i)} pts</span></div>
+ <p class="author">por ${esc(l.author)}</p><span class="diff" style="background:${l.diff.includes('Extreme')?'#f00':l.diff.includes('Insane')?'#a259ff':l.diff==='Harder'?'#b7950b':'#ff2
