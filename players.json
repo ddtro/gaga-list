@@ -1,10 +1,4 @@
 [
-{
-"name":"Tallladega",
-"completions":["Problematic","Infinite Circles","Theory of Everything 2","Deadlocked","The Lightning Road","Clubstep","Speed Racer","Shiver","Platinum Adventure","The Nightmare","Electrodynamix","Hexagon Force","Electroman Adventures","Theory of Everything","xStep","Clutterfunk","Jumper"]
-},
-{
-"name":"dikny/kaliutis",
-"completions":["xStep","Clutterfunk","Jumper"]
-}
+{"name":"Tallladega","completions":["Problematic","Infinite Circles","Theory of Everything 2","Deadlocked","Speed Racer","The Lightning Road","Clubstep","Speed Of Light","Shiver","Platinum Adventure","The Nightmare","Electrodynamix","Hexagon Force","Electroman Adventures","Theory of Everything","xStep","Clutterfunk","Jumper"]},
+{"name":"dikny/kaliutis","completions":["xStep","Clutterfunk","Jumper"]}
 ]
