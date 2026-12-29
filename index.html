@@ -31,4 +31,128 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:poi
 .checks label{display:flex;gap:8px;color:#fff}.checks input{width:auto}
 .eye{text-align:center;margin:22px 0}.eye button{background:#2e1a4a;border:2px solid #a259ff;font-size:34px;padding:12px 28px;border-radius:50px}
 .eye small{display:block;font-size:13px;color:#d9b3ff}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex}
+.mbox{background:#171724;border:2px solid #a259ff;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.mbox h2{margin:0 0 4px;color:#d9b3ff}
+.mbox select{width:100%;padding:10px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;margin-top:6px}
+.comp{display:flex;gap:10px;align-items:center;background:#10101a;border:1px solid #2c2c3d;border-radius:10px;padding:9px 12px;margin:7px 0}
+.comp b{margin-left:auto;color:#ffd60a;white-space:nowrap}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;order:2}.card{flex-direction:column}.thumb{width:100%}}
+</style></head><body>
+<h1 id="title">GAGA LIST</h1>
+<div class="layout">
+<aside class="side"><h2>🏆 Jugadores</h2><div id="players"></div>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+<button class="ba" onclick="openPlayer()">＋ Agregar jugador</button>
+<button class="bs" onclick="dl('players.json',players)">⬇️ Guardar players.json</button></div>
+<div id="ppanel" class="panel" style="margin-top:14px"><label>Nombre</label><input id="pname">
+<label>Niveles completados</label><div class="checks" id="pchecks"></div>
+<div style="display:flex;gap:10px;margin-top:14px"><button class="bs" onclick="savePlayer()">Guardar</button>
+<button onclick="ppanel.classList.remove('show')">Cancelar</button></div></div></aside>
+<main>
+<div class="topbar">
+<button class="be" onclick="toggleEdit()">✏️ Editar lista</button>
+<button class="ba" onclick="openForm()">＋ Agregar nivel</button>
+<button class="bs" onclick="saveCopy()">⬇️ Guardar copia</button>
+<button class="by" onclick="sync()">🔄 Sincronizar</button></div>
+<div id="panel" class="panel"><label>Nombre</label><input id="fname">
+<label>Autor</label><input id="fauthor"><label>Dificultad</label>
+<select id="fdiff"><option>Easy Demon</option><option>Medium Demon</option><option>Hard Demon</option><option>Insane Demon</option><option>Extreme Demon</option><option>Insane</option><option>Harder</option><option>Hard</option></select>
+<label>Imagen</label><input type="file" id="ffile" accept="image/*">
+<label>Archivo o link</label><input id="fimg">
+<div style="display:flex;gap:10px;margin-top:16px"><button class="bs" onclick="saveLevel()">Guardar</button>
+<button onclick="panel.classList.remove('show')">Cancelar</button></div></div>
+<div id="list"></div>
+<div class="eye"><button onclick="togglePage()">👁️<small id="eyelabel">Ver Upcoming Top 1s</small></button></div>
+</main></div>
+<div id="pmodal" class="modal" onclick="if(event.target===this)this.classList.remove('show')">
+<div class="mbox"><h2 id="mtitle"></h2><p id="mtotal" style="color:#ffd60a;font-weight:bold"></p>
+<div id="mcomps"></div>
+<div id="maddbox" style="margin-top:16px;border-top:1px solid #333;padding-top:12px">
+<label style="color:#aaa;font-size:13px">Agregar completion</label>
+<select id="madd"></select>
+<button class="ba" style="width:100%;margin-top:10px" onclick="addCompletion()">＋ Agregar completion</button>
+</div>
+<button class="be" style="width:100%;margin-top:14px" onclick="pmodal.classList.remove('show')">Cerrar</button>
+</div></div>
+<script>
+const PASS='karlagaga67';
+let levels=[
+["Problematic","DhaFin","problematic.png","Easy Demon"],["Infinite Circles","Startor","infinite.png","Easy Demon"],["Theory of Everything 2","RobTop","toe2.png","Easy Demon"],["Deadlocked","RobTop","deadlocked.png","Easy Demon"],["The Lightning Road","timeless real","lightning.png","Easy Demon"],["Clubstep","RobTop","clubstep.png","Easy Demon"],["Speed Racer","ZenticAlpha","speedracer.png","Easy Demon"],["Shiver","SpKale","shiver.png","Easy Demon"],["Platinum Adventure","Jerry4","platinum.png","Easy Demon"],["The Nightmare","Jax","nightmare.png","Easy Demon"],["Electrodynamix","RobTop","electrodynamix.png","Insane"],["Hexagon Force","RobTop","hexagon.png","Insane"],["Electroman Adventures","RobTop","electroman.png","Insane"],["Theory of Everything","RobTop","toe.png","Insane"],["xStep","RobTop","xstep.png","Insane"],["Clutterfunk","RobTop","clutterfunk.png","Insane"],["Jumper","RobTop","jumper.png","Harder"]
+].map(x=>({name:x[0],author:x[1],img:x[2],diff:x[3]}));
+let upcoming=[
+["Shitty Thinking Space II","Machu0624","thinkingspace2.png","Extreme Demon"],["Acropolis","Zobros","acropolis.png","Insane Demon"],["Shitty Ts","AcropolisBoy","shittyts.png","Insane Demon"],["Nine Circles","Zobros","ninecircles.png","Hard Demon"],["One Space","Zoroa","onespace.png","Medium Demon"],["Red Dart","4chairs","reddart.png","Medium Demon"]
+].map(x=>({name:x[0],author:x[1],img:x[2],diff:x[3]}));
+let players=[
+{name:"Tallladega",completions:levels.map(l=>l.name)},
+{name:"dikny/kaliutis",completions:["xStep","Clutterfunk","Jumper"]}
+];
+let page='main',editing=false,ei=-1,ep=-1,cp=-1;
+const pts=i=>Math.round(500*Math.exp(-0.18*i));
+const cur=()=>page==='main'?levels:upcoming;
+const esc=s=>String(s||'').replace(/</g,'&lt;');
+const clean=a=>Array.isArray(a)?a.filter(x=>x&&x.name).map(x=>({name:String(x.name),author:String(x.author||''),img:String(x.img||''),diff:String(x.diff||'Easy Demon')})):[];
+function auth(){if(sessionStorage.a==='ok')return 1;if(prompt('Contraseña:')!==PASS){alert('Contraseña incorrecta');return 0}sessionStorage.a='ok';return 1}
+function persist(){try{localStorage[page==='main'?'gaga_levels':'gaga_upcoming']=JSON.stringify(cur())}catch(e){alert('La foto es muy grande para guardar en el navegador. Sube la foto a GitHub y pon solo el nombre del archivo.')}}
+function savePlayers(){localStorage.gaga_players=JSON.stringify(players)}
+function pp(p){let t=0;(p.completions||[]).forEach(n=>{let i=levels.findIndex(l=>l.name===n);if(i>=0)t+=pts(i)});return t}
+function render(){
+ document.body.classList.toggle('editing',editing);
+ title.textContent=page==='main'?'GAGA LIST':'UPCOMING TOP 1s';
+ eyelabel.textContent=page==='main'?'Ver Upcoming Top 1s':'Volver a GAGA LIST';
+ list.innerHTML=cur().map((l,i)=>((page==='main'&&i===10)?'<div class="ext">— EXTENDED LIST —</div>':'')+
+ `<div class="card"><div class="thumb">${l.img?`<img src="${esc(l.img)}" onerror="this.remove()">`:''}</div>
+ <div><div class="row"><span class="rank ${page==='upcoming'?'up':''}">#${i+1}</span><h2>${esc(l.name)}</h2><span class="pts">⭐ ${pts(i)} pts</span></div>
+ <p class="author">por ${esc(l.author)}</p><span class="diff" style="background:${l.diff.includes('Extreme')?'#f00':l.diff.includes('Insane')?'#a259ff':l.diff==='Harder'?'#b7950b':'#ff2d55'}">${esc(l.diff)}</span></div>
+ <div class="acts"><button onclick="move(${i},-1)">↑</button><button onclick="move(${i},1)">↓</button><button onclick="editLevel(${i})">Editar</button><button class="bd" onclick="delLevel(${i})">Borrar</button></div></div>`).join('');
+ let s=players.map((p,i)=>({...p,i,t:pp(p)})).sort((a,b)=>b.t-a.t);
+ document.getElementById('players').innerHTML=s.map((p,i)=>`<div class="player" onclick="showPlayer(${p.i})"><div class="pr">${i+1}</div><b>${esc(p.name)}</b><div class="pp">${p.t}<br><small>puntos</small></div>
+ ${editing?`<button onclick="event.stopPropagation();editPlayer(${p.i})">✏️</button><button class="bd" onclick="event.stopPropagation();delPlayer(${p.i})">🗑️</button>`:''}</div>`).join('');
+}
+function showPlayer(i){
+ cp=i;
+ let p=players[i];
+ let comps=(p.completions||[]).map(n=>({n,i:levels.findIndex(l=>l.name===n)}))
+ .sort((a,b)=>(a.i<0?999:a.i)-(b.i<0?999:b.i));
+ mtitle.textContent='🏆 '+p.name;
+ mtotal.textContent=pp(p)+' puntos · '+comps.length+' completions';
+ mcomps.innerHTML=comps.length?comps.map(c=>`<div class="comp"><span class="rank">${c.i>=0?'#'+(c.i+1):'—'}</span> ${esc(c.n)}<b>${c.i>=0?pts(c.i)+' pts':''}</b></div>`).join(''):'<p style="color:#aaa">Sin completions todavía.</p>';
+ let faltan=levels.map((l,j)=>({l,j})).filter(x=>!(p.completions||[]).includes(x.l.name));
+ madd.innerHTML=faltan.map(x=>`<option value="${esc(x.l.name)}">#${x.j+1} ${esc(x.l.name)} · ${pts(x.j)} pts</option>`).join('');
+ maddbox.style.display=faltan.length?'block':'none';
+ pmodal.classList.add('show');
+}
+function addCompletion(){
+ if(cp<0||!madd.value)return;
+ if(!auth())return;
+ let p=players[cp];
+ p.completions=p.completions||[];
+ if(!p.completions.includes(madd.value))p.completions.push(madd.value);
+ savePlayers();render();showPlayer(cp);
+}
+function togglePage(){page=page==='main'?'upcoming':'main';editing=false;panel.classList.remove('show');render();window.scrollTo(0,0)}
+function toggleEdit(){if(!editing&&!auth())return;editing=!editing;render()}
+function openForm(){if(!auth())return;ei=-1;fname.value=fauthor.value=fimg.value=ffile.value='';panel.classList.add('show')}
+function editLevel(i){if(!auth())return;ei=i;let l=cur()[i];fname.value=l.name;fauthor.value=l.author;fdiff.value=l.diff;fimg.value=(l.img||'').startsWith('data:')?'':(l.img||'');panel.classList.add('show');window.scrollTo(0,[STRIPPED]
+function delLevel(i){if(auth()&&confirm('¿Borrar?')){cur().splice(i,1);persist();render()}}
+function move(i,d){let j=i+d;if(j<0||j>=cur().length)return;[cur()[i],cur()[j]]=[cur()[j],cur()[i]];persist();render()}
+function saveLevel(){let done=img=>{let o={name:fname.value,author:fauthor.value,img:img||'',diff:fdiff.value};ei>=0?cur()[ei]=o:cur().push(o);persist();panel.classList.remove('show');render()};
+ let f=ffile.files[0];if(f){let r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f)}else done(fimg.value)}
+function dl(n,d){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)]));a.download=n;a.click()}
+function saveCopy(){dl(page==='main'?'levels.json':'upcoming.json',cur())}
+function sync(){if(confirm('Esto borra tus cambios guardados en este navegador y carga lo que está en GitHub. ¿Seguro?')){localStorage.removeItem('gaga_levels');localStorage.removeItem('gaga_upcoming');localStorage.removeItem('gaga_players');location.reload()}}
+function checks(sel){pchecks.innerHTML=levels.map((l,i)=>`<label><input type="checkbox" value="${esc(l.name)}" ${sel.includes(l.name)?'checked':''}> #${i+1} ${esc(l.name)} ${pts(i)} pts</label>`).join('')}
+function openPlayer(){if(!auth())return;ep=-1;pname.value='';checks([]);ppanel.classList.add('show')}
+function editPlayer(i){if(!auth())return;ep=i;pname.value=players[i].name;checks(players[i].completions||[]);ppanel.classList.add('show')}
+function delPlayer(i){if(auth()&&confirm('¿Borrar?')){players.splice(i,1);savePlayers();render()}}
+function savePlayer(){let o={name:pname.value,completions:[...pchecks.querySelectorAll(':checked')].map(x=>x.value)};ep>=0?players[ep]=o:players.push(o);savePlayers();ppanel.classList.remove('show');render()}
+function load(f,key,fn){if(localStorage[key])return;fetch(f+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{let c=clean(d);if(c.length){fn(c);render()}}).catch(()=>{})}
+try{let a=clean(JSON.parse(localStorage.gaga_levels));if(a.length)levels=a}catch(e){}
+try{let a=clean(JSON.parse(localStorage.gaga_upcoming));if(a.length)upcoming=a}catch(e){}
+try{let a=JSON.parse(localStorage.gaga_players);if(Array.isArray(a)&&a.length)players=a}catch(e){}
+render();
+load('./levels.json','gaga_levels',d=>levels=d);
+load('./upcoming.json','gaga_upcoming',d=>upcoming=d);
+if(!localStorage.gaga_players)fetch('./players.json?v='+Date.now()).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){players=d;render()}}).catch(()=>{});
+</script></body></html>
